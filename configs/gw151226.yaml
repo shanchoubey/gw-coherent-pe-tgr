@@ -1,0 +1,29 @@
+event_name: GW151226
+gps_time: 1135136350.6
+detectors: [H1, L1]
+sample_rate: 2048
+duration: 8.0
+post_trigger_duration: 2.0
+psd_duration: 1024.0
+psd_offset: 16.0
+tukey_roll_off: 0.2
+f_min: 20.0
+f_max: 1024.0
+waveform_approximant: IMRPhenomD
+
+priors:
+  chirp_mass: [7.5, 12.0]
+  mass_ratio: [0.125, 1.0]
+  chi_1z: [-0.99, 0.99]
+  chi_2z: [-0.99, 0.99]
+  luminosity_distance: [50.0, 1500.0]
+  cos_iota: [-1.0, 1.0]
+  ra: [0.0, 6.283185307179586]
+  sin_dec: [-1.0, 1.0]
+  psi: [0.0, 3.141592653589793]
+  geocent_time_window: 0.1
+
+sampler:
+  emcee_nwalkers: 64
+  dynesty_nlive: 500
+  dynesty_dlogz: 0.1

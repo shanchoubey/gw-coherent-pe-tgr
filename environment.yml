@@ -1,0 +1,19 @@
+name: gw-tgr
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy>=1.24,<2.0
+  - scipy
+  - matplotlib
+  - pyyaml
+  - pytest
+  - lalsuite
+  - gwpy
+  - pycbc
+  - bilby
+  - emcee
+  - dynesty
+  - corner
+  - h5py
+  - pip

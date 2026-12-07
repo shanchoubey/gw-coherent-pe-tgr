@@ -1,0 +1,30 @@
+# Python & packaging
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Raw GW data & heavy posterior chains
+data/
+*.hdf5
+*.h5
+*.gwf
+*.npy
+*.npz
+*.pkl
+*.dat
+
+# Jupyter & LaTeX build files
+.ipynb_checkpoints/
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.bbl
+docs/*.blg
+docs/*.toc
+
+# OS / Editor
+.DS_Store
+.vscode/

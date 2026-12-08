@@ -22,7 +22,7 @@ def run_non_gr_dynesty(
     likelihood: CoherentLikelihood,
     prior: PriorSpec,
     dphi_bounds: tuple[float, float] = (-5.0, 5.0),
-    nlive: int = 200,
+    nlive: int = 250,
     dlogz: float = 0.2,
     seed: int = 42,
 ) -> dict:
@@ -59,20 +59,27 @@ def run_non_gr_dynesty(
     }
 
 
-def make_nongr_injection(cfg: dict, data_dict: dict, pn_order: int, delta_phi_true: float) -> dict:
-    """Create a zero-noise GW151226-like injection with a non-GR PN deviation delta_phi_k."""
+def make_nongr_injection(cfg: dict, data_dict: dict, pn_order: int, delta_phi_true: float, target_snr: float = 20.0) -> dict:
+    """Create a zero-noise GW151226-like non-GR injection auto-scaled to target_snr."""
     truth = {
         "chirp_mass": 9.7,
         "mass_ratio": 0.65,
         "chi_1z": 0.2,
         "chi_2z": 0.0,
-        "luminosity_distance": 380.0,
-        "cos_iota": 0.85,
-        "ra": 1.95,
-        "sin_dec": -0.5,
-        "psi": 0.8,
+        "luminosity_distance": 300.0,
+        "cos_iota": 0.9,
+        "ra": 3.5,
+        "sin_dec": 0.5,
+        "psi": 0.6,
         "geocent_time": float(cfg["gps_time"]),
+        "delta_phi_k": delta_phi_true,
     }
+    # Auto-scale luminosity_distance so injected network SNR == target_snr
+    tmp_like = CoherentLikelihood(data_dict, f_min=cfg["f_min"], f_max=cfg["f_max"], pn_order=pn_order)
+    snr0 = tmp_like.optimal_snr(truth)
+    truth["luminosity_distance"] = float(np.clip(truth["luminosity_distance"] * (snr0 / target_snr), 80.0, 1200.0))
+    print(f"Auto-scaled non-GR injection: d_L = {truth['luminosity_distance']:.1f} Mpc, SNR = {tmp_like.optimal_snr(truth):.2f}")
+
     freqs = next(iter(data_dict.values())).freqs
     hp, hc = generate_fd_polarizations(
         freqs, truth["chirp_mass"], truth["mass_ratio"], truth["chi_1z"], truth["chi_2z"],
@@ -99,8 +106,8 @@ def make_nongr_injection(cfg: dict, data_dict: dict, pn_order: int, delta_phi_tr
 def main() -> None:
     parser = argparse.ArgumentParser(description="Stage 4B: TIGER/ppE PN Test & Bayes Factors.")
     parser.add_argument("--config", default="configs/gw151226.yaml")
-    parser.add_argument("--pn-order", type=int, default=3, choices=[0, 3], help="PN order k (3=1.5PN, 0=0PN)")
-    parser.add_argument("--nlive", type=int, default=200)
+    parser.add_argument("--pn-order", type=int, default=3, choices=[0, 3])
+    parser.add_argument("--nlive", type=int, default=250)
     parser.add_argument("--dlogz", type=float, default=0.2)
     args = parser.parse_args()
 
@@ -125,11 +132,11 @@ def main() -> None:
     med, lo, hi = np.percentile(dphi_real, [50.0, 5.0, 95.0])
 
     print(f"\n[Real {event}] delta_phi_{args.pn_order} = {med:.3f} ({lo - med:+.3f} / {hi - med:+.3f}) [90% CI]")
-    print(f"[Real {event}] dynesty ln B^(non-GR)_GR       = {ln_b_dyn:+.2f} (Occam's razor favors GR if < 0)")
+    print(f"[Real {event}] dynesty ln B^(non-GR)_GR       = {ln_b_dyn:+.2f}")
     print(f"[Real {event}] Savage-Dickey ln B^(non-GR)_GR = {ln_b_sd:+.2f}")
 
-    print(f"\n=== Synthetic Non-GR Injection (delta_phi_{args.pn_order} = 0.5) ===")
-    inj_data = make_nongr_injection(cfg, data_dict, args.pn_order, delta_phi_true=0.5)
+    print(f"\n=== Synthetic Non-GR Injection (delta_phi_{args.pn_order} = 0.5, SNR = 20) ===")
+    inj_data = make_nongr_injection(cfg, data_dict, args.pn_order, delta_phi_true=0.5, target_snr=20.0)
     like_inj_gr = CoherentLikelihood(inj_data, f_min=cfg["f_min"], f_max=cfg["f_max"], pn_order=None)
     like_inj_ng = CoherentLikelihood(inj_data, f_min=cfg["f_min"], f_max=cfg["f_max"], pn_order=args.pn_order)
 

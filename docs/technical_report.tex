@@ -1,6 +1,6 @@
 \documentclass[aps,prd,twocolumn,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
 
-\usepackage{amsmath,amssymb,graphicx,hyperref,booktabs}
+\usepackage{amsmath,amssymb,graphicx,hyperref,booktabs,placeins}
 
 \begin{document}
 
@@ -17,7 +17,7 @@ We present \texttt{gw-coherent-pe-tgr}, an open-source, config-driven gravitatio
 \maketitle
 
 \section{Introduction}
-Gravitational-wave observations of binary black hole (BBH) coalescences by the LIGO--Virgo--KAGRA network probe spacetime dynamics in the genuinely strong-field, high-velocity regime. Extracting astrophysical parameters and testing Einstein's General Relativity (GR) from noisy interferometer strain $d(t) = h(t) + n(t)$ requires accurate non-stationary noise characterization, coherent multi-detector likelihood evaluation, full Bayesian sampling over degenerate parameter spaces, and increasingly, amortized Simulation-Based Inference (SBI) to scale toward next-generation detector event rates.
+Gravitational-wave observations of binary black hole (BBH) coalescences by the LIGO--Virgo--KAGRA network~\cite{Abbott2016,Abbott2017} probe spacetime dynamics in the genuinely strong-field, high-velocity regime. Extracting astrophysical parameters and testing Einstein's General Relativity (GR) from noisy interferometer strain $d(t) = h(t) + n(t)$ requires accurate non-stationary noise characterization, coherent multi-detector likelihood evaluation, full Bayesian sampling over degenerate parameter spaces, and increasingly, amortized Simulation-Based Inference (SBI)~\cite{Dax2021} to scale toward next-generation detector event rates.
 
 This technical note documents the methodology, automated verification, and real-data results of \texttt{gw-coherent-pe-tgr}, applied to three benchmark LVK BBH events: GW150914 (high-SNR heavy BBH), GW151226 (lower-SNR, long-inspiral BBH), and GW170814 (first three-detector H1+L1+V1 observation).
 
@@ -33,21 +33,21 @@ Given aligned-spin \texttt{IMRPhenomD} polarizations $(\tilde{h}_+, \tilde{h}_\t
 \end{equation}
 where $\Delta t_k = -\mathbf{r}_k \cdot \hat{\mathbf{n}}(\alpha, \delta, t_{\mathrm{GPS}})/c$. Under independent stationary Gaussian noise across detectors, the coherent log-likelihood ratio is $\ln \Lambda = \sum_k [\langle d_k \mid h_k \rangle_k - \frac{1}{2}\langle h_k \mid h_k \rangle_k]$ with $\langle a \mid b \rangle_k = \frac{4}{T}\operatorname{Re}\sum_j \tilde{a}^*(f_j)\tilde{b}(f_j)/S_{n,k}(f_j)$. For dominant $(2,2)$-mode aligned-spin waveforms, analytically marginalizing the coalescence phase $\phi_c \in [0, 2\pi)$ yields
 \begin{equation}
-\ln \Lambda_{\mathrm{marg}} = -\frac{1}{2}\sum_k \langle h_{k,0} \mid h_{k,0} \rangle_k + \ln I_0\!\left(\left|\sum_k \langle d_k \mid h_{k,0} \rangle_{\mathbb{C},k}\right|\right),
+\ln \Lambda_{\mathrm{marg}} = -\frac{1}{2}\sum_k \langle h_{k,0} \mid h_{k,0} \rangle_k + \ln I_0\!\left(\Big|\sum_k \langle d_k \mid h_{k,0} \rangle_{\mathbb{C},k}\Big|\right),
 \end{equation}
 evaluated stably via $\ln I_0(x) = x + \ln \operatorname{ive}(0, x)$.
 
 \subsection{Bayesian Inference, Tests of GR, and PyTorch NPE}
-We sample the 10D parameter space $(\mathcal{M}_c, q, \chi_{1z}, \chi_{2z}, d_L, \cos\iota, \alpha, \sin\delta, \psi, t_{\mathrm{geo}})$ with uniform-component-mass Jacobian prior $\pi(\mathcal{M}_c, q) \propto \mathcal{M}_c(1+q)^{1/5}q^{-6/5}$ and Euclidean volume prior $\pi(d_L) \propto d_L^2$ using \texttt{dynesty} and \texttt{emcee}, auditing linearized Fisher covariance ellipses $\Gamma_{ab} = \sum_k \langle \partial_a h_k \mid \partial_b h_k \rangle_k$ via base-2 JSD.
+We sample the 10D parameter space $(\mathcal{M}_c, q, \chi_{1z}, \chi_{2z}, d_L, \cos\iota, \alpha, \sin\delta, \psi, t_{\mathrm{geo}})$ with uniform-component-mass Jacobian prior $\pi(\mathcal{M}_c, q) \propto \mathcal{M}_c(1+q)^{1/5}q^{-6/5}$ and Euclidean volume prior $\pi(d_L) \propto d_L^2$ using \texttt{dynesty}~\cite{Speagle2020} and \texttt{emcee}, auditing linearized Fisher covariance ellipses $\Gamma_{ab} = \sum_k \langle \partial_a h_k \mid \partial_b h_k \rangle_k$ via base-2 JSD.
 
-For strong-field GR tests, we implement: (i) the IMR consistency test comparing final remnant $(M_f, a_f)$ from inspiral $[20, f_{\mathrm{cut}}]\ \mathrm{Hz}$ and post-inspiral $[f_{\mathrm{cut}}, 1024]\ \mathrm{Hz}$ bands via induced-prior-reweighted $(\epsilon, \sigma) = (\Delta M_f/\bar{M}_f, \Delta a_f/\bar{a}_f)$ contours; and (ii) a parameterized 1.5PN phase deviation $\delta\hat{\varphi}_3$ with nested-sampling Bayes factors $\ln\mathcal{B}^{\mathrm{non\text{-}GR}}_{\mathrm{GR}} = \ln\mathcal{Z}_{\mathrm{non\text{-}GR}} - \ln\mathcal{Z}_{\mathrm{GR}}$ cross-checked by the Savage--Dickey density ratio.
+For strong-field GR tests, we implement: (i) the IMR consistency test~\cite{Ghosh2016} comparing final remnant $(M_f, a_f)$ from inspiral $[20, f_{\mathrm{cut}}]\ \mathrm{Hz}$ and post-inspiral $[f_{\mathrm{cut}}, 1024]\ \mathrm{Hz}$ bands via induced-prior-reweighted $(\epsilon, \sigma) = (\Delta M_f/\bar{M}_f, \Delta a_f/\bar{a}_f)$ contours; and (ii) a parameterized 1.5PN phase deviation $\delta\hat{\varphi}_3$ (TIGER/ppE~\cite{Agathos2014}) with nested-sampling Bayes factors $\ln\mathcal{B}^{\mathrm{non\text{-}GR}}_{\mathrm{GR}} = \ln\mathcal{Z}_{\mathrm{non\text{-}GR}} - \ln\mathcal{Z}_{\mathrm{GR}}$ cross-checked by the Savage--Dickey density ratio.
 
 Finally, we compress whitened $[20, 512]\ \mathrm{Hz}$ waveforms onto the top $K=128$ orthonormal SVD basis vectors $V_K$ per detector and train an 8-layer PyTorch Conditional Coupling Normalizing Flow with exact on-the-fly $\mathcal{CN}(0, I_K)$ noise augmentation in the SVD basis.
 
 \section{Results and Validation}
 
 \subsection{Automated Verification and Noise Diagnostics}
-Our \texttt{pytest} suite confirms agreement of $(F_+, F_\times, \Delta t_k)$ against LALSuite ($<10^{-12}$), phase marginalization against dense quadrature ($<10^{-8}$), coherent $\ln\Lambda$ against Bilby ($<10^{-6}$), and equal-mass non-spinning NR remnant limits ($M_f/M = 0.9516$, $a_f = 0.6865$). Off-source GW150914 whitened Fourier modes exhibit $\sigma \in [0.988, 1.006]$, consistent with Gaussian $\mathcal{N}(0,1)$ noise.
+Our \texttt{pytest} suite (11 automated tests under GitHub Actions CI) confirms agreement of $(F_+, F_\times, \Delta t_k)$ against LALSuite ($<10^{-12}$), phase marginalization against dense quadrature ($<10^{-8}$), coherent $\ln\Lambda$ against Bilby~\cite{Ashton2019} ($<10^{-6}$), and equal-mass non-spinning NR remnant limits ($M_f/M = 0.9516$, $a_f = 0.6865$). Off-source GW150914 whitened Fourier modes exhibit $\sigma \in [0.988, 1.006]$, consistent with Gaussian $\mathcal{N}(0,1)$ noise.
 
 \begin{figure}[t]
 \centering
@@ -67,12 +67,12 @@ On real GW151226 data, \texttt{dynesty} recovers detector-frame $\mathcal{M}_c =
 \end{figure}
 
 \subsection{Strong-Field Tests of General Relativity}
-Splitting GW150914 at the Kerr ISCO frequency $f_{\mathrm{cut}} \approx 132\ \mathrm{Hz}$ yields inspiral and post-inspiral remnant estimates consistent with the GR prediction $(\epsilon, \sigma) = (0, 0)$ (Fig.~\ref{fig:imr}). In the parameterized 1.5PN test on real GW151226 data, both nested sampling ($\ln\mathcal{B} < 0$) and the Savage--Dickey ratio favor GR via Occam's razor. Conversely, on a synthetic $\mathrm{SNR}\approx 20$ non-GR injection with $\delta\hat{\varphi}_3 = 0.500$, the pipeline accurately recovers $\delta\hat{\varphi}_3 = 0.500$ with decisive support $\ln\mathcal{B}^{\mathrm{non\text{-}GR}}_{\mathrm{GR}} = +85.14$ (Fig.~\ref{fig:tiger}).
+Splitting GW150914 at the Kerr ISCO frequency $f_{\mathrm{cut}} \approx 131\ \mathrm{Hz}$ yields inspiral and post-inspiral remnant estimates consistent with the GR prediction $(\epsilon, \sigma) = (0, 0)$ (Fig.~\ref{fig:imr}). In the parameterized 1.5PN test on real GW151226 data, both nested sampling ($\ln\mathcal{B} < 0$) and the Savage--Dickey ratio favor GR via Occam's razor. Conversely, on a synthetic $\mathrm{SNR}\approx 20$ non-GR injection with $\delta\hat{\varphi}_3 = 0.500$, the pipeline recovers $\delta\hat{\varphi}_3 = 0.500$ with decisive support $\ln\mathcal{B}^{\mathrm{non\text{-}GR}}_{\mathrm{GR}} = +85.14$ (Fig.~\ref{fig:tiger}).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{../results/stage4_imr_GW150914/GW150914_imr_consistency_2d.png}
-\caption{GW150914 prior-reweighted 2D posterior $P(\epsilon, \sigma \mid d)$ for the IMR consistency test.}
+\includegraphics[width=0.92\columnwidth, trim=0 0 0 28, clip]{../results/stage4_imr_GW150914/GW150914_imr_consistency_2d.png}
+\caption{GW150914 prior-reweighted 2D posterior $P(\epsilon, \sigma \mid d)$ for the IMR consistency test ($f_{\mathrm{cut}} = 131\ \mathrm{Hz}$), showing 68\% and 90\% credible contours relative to the GR prediction $(0,0)$.}
 \label{fig:imr}
 \end{figure}
 
@@ -84,16 +84,47 @@ Splitting GW150914 at the Kerr ISCO frequency $f_{\mathrm{cut}} \approx 132\ \ma
 \end{figure}
 
 \subsection{Amortized Neural Posterior Estimation (PyTorch)}
-Evaluating the trained Conditional Normalizing Flow on 500 held-out synthetic injections ($2{,}000$ draws each) yields well-calibrated P--P curves across all five parameters ($\mathrm{KS}\ p \in [0.213, 0.673]$, Fig.~\ref{fig:pp}). Applied zero-shot to real GW150914 whitened strain, the flow generates $10{,}000$ posterior samples in $0.24\ \mathrm{s}$ (a $\sim 500\text{--}1000\times$ speedup over single-core nested sampling), with expected shifts in $d_L$ relative to 10D \texttt{dynesty} arising from fixing $\cos\iota$ and using a uniform $d_L$ training prior.
+Evaluating the trained Conditional Normalizing Flow on 500 held-out synthetic injections ($2{,}000$ draws each) yields well-calibrated P--P curves across all five parameters ($\mathrm{KS}\ p \in [0.213, 0.673]$, Fig.~\ref{fig:pp}). Applied zero-shot to real GW150914 whitened strain, the flow generates $10{,}000$ posterior samples in $0.24\ \mathrm{s}$ (a $\sim 500\text{--}1000\times$ speedup over single-core nested sampling), with expected shifts in $d_L$ relative to 10D \texttt{dynesty} arising from fixing $\cos\iota$ and using a uniform $d_L$ training prior. Table~\ref{tab:summary} summarizes all key verification and physics benchmarks.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{../results/stage5_npe_GW150914/02_pp_calibration_plot.png}
-\caption{Simulation-based P--P calibration of the PyTorch Conditional Normalizing Flow across 500 held-out injections with $1\sigma, 2\sigma, 3\sigma$ confidence bands.}
+\includegraphics[width=0.92\columnwidth, trim=0 0 0 32, clip]{../results/stage5_npe_GW150914/02_pp_calibration_plot.png}
+\caption{Simulation-based P--P calibration of the PyTorch Conditional Normalizing Flow across 500 held-out injections with $1\sigma, 2\sigma, 3\sigma$ confidence bands and KS $p$-values.}
 \label{fig:pp}
 \end{figure}
 
+\begin{table}[h!]
+\caption{Summary of key verification and real-data benchmarks in \texttt{gw-coherent-pe-tgr}.}
+\label{tab:summary}
+\begin{ruledtabular}
+\begin{tabular}{ll}
+Benchmark & Measured Result \\
+\colrule
+Detector geometry vs.\ LALSuite & $< 10^{-12}$ \\
+Coherent $\ln\Lambda$ vs.\ Bilby & $< 10^{-6}$ (rel.\ $<10^{-9}$) \\
+GW150914 off-source noise std & $0.988$--$1.006$ \\
+GW151226 $\mathcal{M}_c$, $\chi_{\mathrm{eff}}$ & $9.64^{+0.92}_{-0.36}\,M_\odot$, $+0.145$ \\
+Fisher JSD($\cos\iota$): 150914 $\to$ 151226 & $0.28 \to 0.91\ \mathrm{bits}$ \\
+GW170814 90\% sky area (2 $\to$ 3 det) & $285.2 \to 45.8\ \mathrm{deg}^2$ \\
+TIGER 1.5PN inj.\ ($\delta\hat{\varphi}_3{=}0.5$) & $0.500$, $\ln\mathcal{B}=+85.14$ \\
+PyTorch NPE P--P KS $p$-values & $0.213$--$0.673$ ($0.24\ \mathrm{s}$) \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\FloatBarrier
+
 \section{Conclusions}
 We have built and verified an end-to-end real-data GW inference, strong-field GR testing, and PyTorch NPE package. Future extensions include higher-order multipoles (\texttt{IMRPhenomXHM}), full 15D precessing spins, and importance-sampled neural posterior estimation (DINGO-IS) to combine amortized speed with exact Whittle likelihood guarantees.
+
+\begin{thebibliography}{9}
+\bibitem{Abbott2016} B.~P.~Abbott \textit{et al.} (LIGO Scientific and Virgo Collaborations), Phys.\ Rev.\ Lett.\ \textbf{116}, 061102 (2016).
+\bibitem{Abbott2017} B.~P.~Abbott \textit{et al.} (LIGO Scientific and Virgo Collaborations), Phys.\ Rev.\ Lett.\ \textbf{119}, 141101 (2017).
+\bibitem{Ghosh2016} A.~Ghosh \textit{et al.}, Phys.\ Rev.\ D \textbf{94}, 021101(R) (2016).
+\bibitem{Agathos2014} M.~Agathos \textit{et al.}, Phys.\ Rev.\ D \textbf{89}, 082001 (2014).
+\bibitem{Ashton2019} G.~Ashton \textit{et al.}, Astrophys.\ J.\ Suppl.\ \textbf{241}, 27 (2019).
+\bibitem{Speagle2020} J.~S.~Speagle, Mon.\ Not.\ R.\ Astron.\ Soc.\ \textbf{493}, 3132 (2020).
+\bibitem{Dax2021} M.~Dax \textit{et al.}, Phys.\ Rev.\ Lett.\ \textbf{127}, 241103 (2021).
+\end{thebibliography}
 
 \end{document}

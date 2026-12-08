@@ -19,7 +19,7 @@ jobs:
       - name: Set up Miniforge (gw-tgr)
         uses: conda-incubator/setup-miniconda@v3
         with:
-          miniforge-variant: Mambaforge
+          miniforge-variant: Miniforge3
           use-mamba: true
           environment-file: environment.yml
           activate-environment: gw-tgr

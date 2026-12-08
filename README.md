@@ -2,7 +2,7 @@
 
 **Coherent Multi-Detector Bayesian Parameter Estimation, Strong-Field Tests of General Relativity, and Amortized Neural Posterior Estimation on Real LIGO--Virgo Data**
 
-[[https://github.com/shanchoubey26-debug/gw-coherent-pe-tgr/actions/workflows/ci.yml/badge.svg]](https://github.com/shanchoubey26-debug/gw-coherent-pe-tgr/actions/workflows/ci.yml)
+[[https://github.com/shanchoubey/gw-coherent-pe-tgr/actions/workflows/ci.yml/badge.svg]](https://github.com/shanchoubey/gw-coherent-pe-tgr/actions/workflows/ci.yml)
 
 ## Overview
 

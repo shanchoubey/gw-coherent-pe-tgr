@@ -1,0 +1,31 @@
+name: Physics & Likelihood CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Miniforge (gw-tgr)
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-variant: Mambaforge
+          use-mamba: true
+          environment-file: environment.yml
+          activate-environment: gw-tgr
+
+      - name: Install gw-tgr package
+        run: pip install --no-deps -e .
+
+      - name: Run automated physics unit tests
+        run: pytest

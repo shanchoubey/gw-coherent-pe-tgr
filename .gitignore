@@ -28,3 +28,4 @@ docs/*.toc
 # OS / Editor
 .DS_Store
 .vscode/
+*.pt

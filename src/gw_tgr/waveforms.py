@@ -16,7 +16,7 @@ def chirp_mass_q_to_component_masses(chirp_mass: float, mass_ratio: float) -> tu
     """Convert detector-frame (M_c, q = m2/m1 <= 1) to component masses (m1, m2) in M_sun."""
     m1 = chirp_mass * (1.0 + mass_ratio) ** 0.2 * mass_ratio ** (-0.6)
     m2 = mass_ratio * m1
-    return float(m1), float(m2)
+    return m1, m2
 
 
 def generate_fd_polarizations(

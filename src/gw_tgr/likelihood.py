@@ -1,4 +1,4 @@
-"""Stage 2: Coherent multi-detector Whittle log-likelihood and analytical phase marginalization."""
+"""Stage 2 & 4: Coherent multi-detector Whittle log-likelihood and analytical phase marginalization."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ class CoherentLikelihood:
         f_ref: float = 20.0,
         approximant: str = "IMRPhenomD",
         phase_marginalization: bool = True,
+        pn_order: int | None = None,
     ):
         self.detectors_data = detectors_data
         self.ifos = list(detectors_data.keys())
@@ -36,8 +37,8 @@ class CoherentLikelihood:
         self.f_ref = float(f_ref)
         self.approximant = approximant
         self.phase_marginalization = phase_marginalization
+        self.pn_order = pn_order
 
-        # Shared frequency grid and per-detector band masks / inverse-PSD weights
         first = detectors_data[self.ifos[0]]
         self.freqs = first.freqs
         self.duration = first.duration
@@ -65,10 +66,12 @@ class CoherentLikelihood:
             luminosity_distance=float(params["luminosity_distance"]),
             iota=iota,
             phi_c=phi_c,
-            f_min=self.f_min,
+            f_min=min(self.f_min, 20.0),
             f_max=self.f_max,
             f_ref=self.f_ref,
             approximant=self.approximant,
+            pn_order=self.pn_order,
+            delta_phi_k=float(params.get("delta_phi_k", 0.0)),
         )
 
         ra = float(params["ra"])
